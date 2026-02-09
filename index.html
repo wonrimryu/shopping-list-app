@@ -150,23 +150,28 @@
     <div class="list" id="list"></div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const STORAGE_KEY = 'shopping-list';
+    const SUPABASE_URL = 'https://gowvrqnlcaiwelgdbfbg.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdvd3ZycW5sY2Fpd2VsZ2RiZmJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA1NzM1MTEsImV4cCI6MjA4NjE0OTUxMX0.paDxD-UrHTyaAFnlgMiBwALlB_Wt7Ob7jCbeRu_cEJY';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    function load() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch {
-        return [];
+    let items = [];
+
+    async function load() {
+      const { data, error } = await supabase
+        .from('shopping_items')
+        .select('*')
+        .order('created_at', { ascending: true });
+      if (error) {
+        console.error('Load error:', error);
+        return;
       }
-    }
-
-    function save(items) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      items = data;
+      render();
     }
 
     function render() {
-      const items = load();
       const listEl = document.getElementById('list');
       const statsEl = document.getElementById('stats');
 
@@ -179,11 +184,11 @@
       const checked = items.filter(i => i.done).length;
       statsEl.innerHTML = `<span>총 ${items.length}개</span><span>완료 ${checked}개</span>`;
 
-      listEl.innerHTML = items.map((item, idx) => `
+      listEl.innerHTML = items.map(item => `
         <div class="item ${item.done ? 'checked' : ''}">
-          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleItem(${idx})" />
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleItem('${item.id}')" />
           <span>${escapeHtml(item.text)}</span>
-          <button class="delete-btn" onclick="deleteItem(${idx})" title="삭제">&times;</button>
+          <button class="delete-btn" onclick="deleteItem('${item.id}')" title="삭제">&times;</button>
         </div>
       `).join('');
     }
@@ -194,42 +199,55 @@
       return d.innerHTML;
     }
 
-    function addItem() {
+    async function addItem() {
       const input = document.getElementById('itemInput');
       const text = input.value.trim();
       if (!text) return;
 
-      const items = load();
-      items.push({ text, done: false });
-      save(items);
+      const { error } = await supabase
+        .from('shopping_items')
+        .insert({ text, done: false });
+      if (error) {
+        console.error('Insert error:', error);
+        return;
+      }
       input.value = '';
       input.focus();
-      render();
+      await load();
     }
 
-    function toggleItem(idx) {
-      const items = load();
-      if (idx >= 0 && idx < items.length) {
-        items[idx].done = !items[idx].done;
-        save(items);
-        render();
+    async function toggleItem(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      const { error } = await supabase
+        .from('shopping_items')
+        .update({ done: !item.done })
+        .eq('id', id);
+      if (error) {
+        console.error('Update error:', error);
+        return;
       }
+      await load();
     }
 
-    function deleteItem(idx) {
-      const items = load();
-      if (idx >= 0 && idx < items.length) {
-        items.splice(idx, 1);
-        save(items);
-        render();
+    async function deleteItem(id) {
+      const { error } = await supabase
+        .from('shopping_items')
+        .delete()
+        .eq('id', id);
+      if (error) {
+        console.error('Delete error:', error);
+        return;
       }
+      await load();
     }
 
     document.getElementById('itemInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') addItem();
     });
 
-    render();
+    load();
   </script>
 </body>
 </html>
