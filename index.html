@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>쇼핑 리스트</title>
+  <title>쇼핑 리스트 & CAD 뷰어</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -11,15 +11,45 @@
       font-family: 'Segoe UI', sans-serif;
       background: #f0f2f5;
       min-height: 100vh;
+    }
+
+    /* ── 탭 네비게이션 ── */
+    .tab-nav {
+      display: flex;
+      background: #1a1a2e;
+      user-select: none;
+    }
+
+    .tab-btn {
+      padding: 14px 28px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #888;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: #4a6cf7;
+    }
+
+    .tab-btn:hover:not(.active) { color: #bbb; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── 쇼핑 리스트 ── */
+    .shopping-wrapper {
       display: flex;
       justify-content: center;
       padding: 40px 16px;
     }
 
-    .app {
-      width: 100%;
-      max-width: 500px;
-    }
+    .app { width: 100%; max-width: 500px; }
 
     h1 {
       font-size: 28px;
@@ -44,9 +74,7 @@
       transition: border-color 0.2s;
     }
 
-    .input-row input:focus {
-      border-color: #4a6cf7;
-    }
+    .input-row input:focus { border-color: #4a6cf7; }
 
     .input-row button {
       padding: 12px 20px;
@@ -72,11 +100,7 @@
       padding: 0 4px;
     }
 
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .list { display: flex; flex-direction: column; gap: 8px; }
 
     .item {
       display: flex;
@@ -103,7 +127,6 @@
       flex: 1;
       font-size: 16px;
       color: #333;
-      transition: text-decoration 0.2s;
       word-break: break-word;
     }
 
@@ -135,23 +158,219 @@
       padding: 40px 0;
       font-size: 15px;
     }
+
+    /* ── CAD 뷰어 ── */
+    .cad-wrapper {
+      height: calc(100vh - 52px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cad-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      flex-shrink: 0;
+    }
+
+    #fileInput { display: none; }
+
+    .btn-primary {
+      padding: 8px 18px;
+      background: #4a6cf7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { background: #3a5ce5; }
+
+    .btn-secondary {
+      padding: 8px 14px;
+      background: #f5f5f5;
+      color: #555;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover { background: #e8e8e8; }
+
+    .btn-toggle {
+      padding: 7px 13px;
+      background: #f0f0f0;
+      color: #666;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-toggle.on {
+      background: #1a1a2e;
+      color: #7ab4f7;
+      border-color: #4a6cf7;
+    }
+
+    .file-name {
+      flex: 1;
+      font-size: 13px;
+      color: #777;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .load-status {
+      font-size: 13px;
+      color: #4a6cf7;
+      white-space: nowrap;
+    }
+
+    #cadCanvas {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #cadCanvas canvas { display: block; }
+
+    .cad-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      background: #1a1a2e;
+      pointer-events: none;
+    }
+
+    .cad-placeholder .ph-icon {
+      font-size: 72px;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+
+    .cad-placeholder p {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: #aaa;
+    }
+
+    .cad-placeholder small { font-size: 13px; color: #666; }
+
+    .drop-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(74, 108, 247, 0.18);
+      border: 3px dashed #4a6cf7;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #4a6cf7;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 10;
+    }
+
+    .drop-overlay.visible { opacity: 1; }
+
+    .cad-hint {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+      pointer-events: none;
+      line-height: 1.7;
+      text-align: right;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <h1>쇼핑 리스트</h1>
 
-    <div class="input-row">
-      <input type="text" id="itemInput" placeholder="아이템을 입력하세요" />
-      <button onclick="addItem()">추가</button>
-    </div>
-
-    <div class="stats" id="stats"></div>
-    <div class="list" id="list"></div>
+  <div class="tab-nav">
+    <button class="tab-btn active" id="tab-shopping" onclick="switchTab('shopping')">쇼핑 리스트</button>
+    <button class="tab-btn" id="tab-cad" onclick="switchTab('cad')">CAD 뷰어</button>
   </div>
 
+  <!-- ── 쇼핑 리스트 섹션 ── -->
+  <div id="section-shopping" class="section active shopping-wrapper">
+    <div class="app">
+      <h1>쇼핑 리스트</h1>
+      <div class="input-row">
+        <input type="text" id="itemInput" placeholder="아이템을 입력하세요" />
+        <button onclick="addItem()">추가</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+
+  <!-- ── CAD 뷰어 섹션 ── -->
+  <div id="section-cad" class="section cad-wrapper">
+    <div class="cad-toolbar">
+      <input type="file" id="fileInput" accept=".stp,.step">
+      <button class="btn-primary" onclick="document.getElementById('fileInput').click()">
+        파일 열기
+      </button>
+      <button class="btn-secondary" id="resetBtn" onclick="resetView()" style="display:none">
+        뷰 리셋
+      </button>
+      <button class="btn-toggle" id="wireBtn" onclick="toggleWireframe()" style="display:none">
+        와이어프레임
+      </button>
+      <span class="file-name" id="fileName">STP / STEP 파일을 선택하거나 드래그하세요</span>
+      <span class="load-status" id="loadStatus"></span>
+    </div>
+
+    <div id="cadCanvas">
+      <div class="cad-placeholder" id="cadPlaceholder">
+        <div class="ph-icon">⬡</div>
+        <p>STP 파일을 업로드하세요</p>
+        <small>.stp &nbsp;·&nbsp; .step 형식 지원</small>
+      </div>
+      <div class="drop-overlay" id="dropOverlay">파일을 여기에 놓으세요</div>
+    </div>
+  </div>
+
+  <!-- ── 쇼핑 리스트 스크립트 ── -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    /* 탭 전환 */
+    let cadInitialized = false;
+
+    function switchTab(tab) {
+      ['shopping', 'cad'].forEach(t => {
+        document.getElementById('section-' + t).classList.toggle('active', t === tab);
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'cad' && !cadInitialized) {
+        cadInitialized = true;
+        if (typeof window._initCadViewer === 'function') window._initCadViewer();
+      }
+    }
+
+    /* Supabase 쇼핑 리스트 */
     const SUPABASE_URL = 'https://gowvrqnlcaiwelgdbfbg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdvd3ZycW5sY2Fpd2VsZ2RiZmJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA1NzM1MTEsImV4cCI6MjA4NjE0OTUxMX0.paDxD-UrHTyaAFnlgMiBwALlB_Wt7Ob7jCbeRu_cEJY';
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -160,13 +379,8 @@
 
     async function load() {
       const { data, error } = await supabase
-        .from('shopping_items')
-        .select('*')
-        .order('created_at', { ascending: true });
-      if (error) {
-        console.error('Load error:', error);
-        return;
-      }
+        .from('shopping_items').select('*').order('created_at', { ascending: true });
+      if (error) { console.error('Load error:', error); return; }
       items = data;
       render();
     }
@@ -174,16 +388,13 @@
     function render() {
       const listEl = document.getElementById('list');
       const statsEl = document.getElementById('stats');
-
       if (items.length === 0) {
         listEl.innerHTML = '<div class="empty">리스트가 비어 있습니다</div>';
         statsEl.textContent = '';
         return;
       }
-
       const checked = items.filter(i => i.done).length;
       statsEl.innerHTML = `<span>총 ${items.length}개</span><span>완료 ${checked}개</span>`;
-
       listEl.innerHTML = items.map(item => `
         <div class="item ${item.done ? 'checked' : ''}">
           <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleItem('${item.id}')" />
@@ -203,14 +414,8 @@
       const input = document.getElementById('itemInput');
       const text = input.value.trim();
       if (!text) return;
-
-      const { error } = await supabase
-        .from('shopping_items')
-        .insert({ text, done: false });
-      if (error) {
-        console.error('Insert error:', error);
-        return;
-      }
+      const { error } = await supabase.from('shopping_items').insert({ text, done: false });
+      if (error) { console.error('Insert error:', error); return; }
       input.value = '';
       input.focus();
       await load();
@@ -219,35 +424,242 @@
     async function toggleItem(id) {
       const item = items.find(i => i.id === id);
       if (!item) return;
-
-      const { error } = await supabase
-        .from('shopping_items')
-        .update({ done: !item.done })
-        .eq('id', id);
-      if (error) {
-        console.error('Update error:', error);
-        return;
-      }
+      const { error } = await supabase.from('shopping_items').update({ done: !item.done }).eq('id', id);
+      if (error) { console.error('Update error:', error); return; }
       await load();
     }
 
     async function deleteItem(id) {
-      const { error } = await supabase
-        .from('shopping_items')
-        .delete()
-        .eq('id', id);
-      if (error) {
-        console.error('Delete error:', error);
-        return;
-      }
+      const { error } = await supabase.from('shopping_items').delete().eq('id', id);
+      if (error) { console.error('Delete error:', error); return; }
       await load();
     }
 
-    document.getElementById('itemInput').addEventListener('keydown', (e) => {
+    document.getElementById('itemInput').addEventListener('keydown', e => {
       if (e.key === 'Enter') addItem();
     });
 
     load();
+  </script>
+
+  <!-- ── CAD 뷰어 스크립트 (occt-import-js + three.js) ── -->
+  <script src="https://cdn.jsdelivr.net/npm/occt-import-js@0.0.11/dist/occt-import-js.min.js"></script>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js';
+    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/controls/OrbitControls.js';
+
+    let scene, camera, renderer, controls;
+    let cadGroup = null;
+    let occtModule = null;
+    let wireframeOn = false;
+
+    /* Three.js 초기화 */
+    function initCadViewer() {
+      const container = document.getElementById('cadCanvas');
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1a1a2e);
+
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.001, 1000000);
+      camera.position.set(100, 80, 100);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+
+      /* 조명 */
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      const d1 = new THREE.DirectionalLight(0xffffff, 0.8);
+      d1.position.set(1, 2, 1.5);
+      scene.add(d1);
+      const d2 = new THREE.DirectionalLight(0x8899ff, 0.35);
+      d2.position.set(-1, -1, -1);
+      scene.add(d2);
+
+      /* 그리드 & 축 */
+      scene.add(new THREE.GridHelper(500, 30, 0x334466, 0x223355));
+      scene.add(new THREE.AxesHelper(30));
+
+      /* 힌트 */
+      const hint = document.createElement('div');
+      hint.className = 'cad-hint';
+      hint.innerHTML = '좌클릭: 회전 &nbsp;·&nbsp; 우클릭: 이동 &nbsp;·&nbsp; 스크롤: 줌';
+      container.appendChild(hint);
+
+      window.addEventListener('resize', () => {
+        const w2 = container.clientWidth;
+        const h2 = container.clientHeight;
+        camera.aspect = w2 / h2;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w2, h2);
+      });
+
+      (function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      })();
+    }
+
+    /* 카메라를 모델에 맞춤 */
+    function fitCamera() {
+      if (!cadGroup) return;
+      const box = new THREE.Box3().setFromObject(cadGroup);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const fov = camera.fov * (Math.PI / 180);
+      const dist = (maxDim / (2 * Math.tan(fov / 2))) * 2.2;
+      camera.position.copy(center).add(new THREE.Vector3(dist * 0.7, dist * 0.5, dist * 0.7));
+      controls.target.copy(center);
+      controls.update();
+    }
+
+    /* 와이어프레임 토글 */
+    function toggleWireframe() {
+      wireframeOn = !wireframeOn;
+      const btn = document.getElementById('wireBtn');
+      btn.classList.toggle('on', wireframeOn);
+      btn.textContent = wireframeOn ? '솔리드' : '와이어프레임';
+      if (!cadGroup) return;
+      cadGroup.traverse(obj => {
+        if (obj.isMesh) obj.material.wireframe = wireframeOn;
+      });
+    }
+
+    /* occt-import-js 모듈 (lazy) */
+    async function getOcct() {
+      if (!occtModule) {
+        occtModule = await window.occtimportjs({
+          locateFile: f => `https://cdn.jsdelivr.net/npm/occt-import-js@0.0.11/dist/${f}`
+        });
+      }
+      return occtModule;
+    }
+
+    /* STP 파일 로드 */
+    async function loadStep(buffer) {
+      const statusEl = document.getElementById('loadStatus');
+
+      try {
+        statusEl.textContent = '모듈 초기화 중…';
+        const occt = await getOcct();
+
+        statusEl.textContent = '파싱 중…';
+        const uint8 = new Uint8Array(buffer);
+        const result = occt.ReadStepFile(uint8, null);
+
+        if (!result.success) {
+          statusEl.textContent = '파일을 읽을 수 없습니다';
+          return;
+        }
+
+        /* 기존 모델 제거 */
+        if (cadGroup) {
+          scene.remove(cadGroup);
+          cadGroup.traverse(obj => {
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) {
+              (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(m => m.dispose());
+            }
+          });
+          cadGroup = null;
+        }
+
+        wireframeOn = false;
+        document.getElementById('wireBtn').classList.remove('on');
+        document.getElementById('wireBtn').textContent = '와이어프레임';
+
+        cadGroup = new THREE.Group();
+
+        for (const mesh of result.meshes) {
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(mesh.attributes.position.array, 3));
+          if (mesh.attributes.normal) {
+            geo.setAttribute('normal', new THREE.Float32BufferAttribute(mesh.attributes.normal.array, 3));
+          }
+          if (mesh.index) {
+            geo.setIndex(new THREE.BufferAttribute(new Uint32Array(mesh.index.array), 1));
+          }
+          if (!mesh.attributes.normal) geo.computeVertexNormals();
+
+          const color = mesh.color
+            ? new THREE.Color(mesh.color.r, mesh.color.g, mesh.color.b)
+            : new THREE.Color(0x7ab4d4);
+
+          const mat = new THREE.MeshPhongMaterial({
+            color,
+            side: THREE.DoubleSide,
+            shininess: 60,
+            specular: new THREE.Color(0x334455),
+            wireframe: false,
+          });
+
+          cadGroup.add(new THREE.Mesh(geo, mat));
+        }
+
+        scene.add(cadGroup);
+        fitCamera();
+
+        document.getElementById('cadPlaceholder').style.display = 'none';
+        document.getElementById('resetBtn').style.display = '';
+        document.getElementById('wireBtn').style.display = '';
+        statusEl.textContent = `완료 (메쉬 ${result.meshes.length}개)`;
+
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = '오류: ' + err.message;
+      }
+    }
+
+    /* 파일 처리 공통 */
+    async function handleFile(file) {
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['stp', 'step'].includes(ext)) {
+        document.getElementById('loadStatus').textContent = '.stp / .step 파일만 지원합니다';
+        return;
+      }
+      document.getElementById('fileName').textContent = file.name;
+      const buf = await file.arrayBuffer();
+      await loadStep(buf);
+    }
+
+    /* input[file] 이벤트 */
+    document.getElementById('fileInput').addEventListener('change', e => {
+      handleFile(e.target.files[0]);
+    });
+
+    /* 드래그 & 드롭 */
+    const cadCanvas = document.getElementById('cadCanvas');
+    const dropOverlay = document.getElementById('dropOverlay');
+
+    cadCanvas.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropOverlay.classList.add('visible');
+    });
+
+    cadCanvas.addEventListener('dragleave', e => {
+      if (!cadCanvas.contains(e.relatedTarget)) dropOverlay.classList.remove('visible');
+    });
+
+    cadCanvas.addEventListener('drop', e => {
+      e.preventDefault();
+      dropOverlay.classList.remove('visible');
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    /* 전역 노출 */
+    window._initCadViewer = initCadViewer;
+    window.resetView = fitCamera;
+    window.toggleWireframe = toggleWireframe;
   </script>
 </body>
 </html>
